@@ -1,0 +1,11 @@
+﻿<script>
+    document.getElementById('ImageFile').addEventListener('change', function () {
+        var file = this.files[0];
+        var img = document.getElementById('adPreviewImg');
+        var hint = document.getElementById('adPreviewHint');
+        if (!file) return;
+        img.src = URL.createObjectURL(file);
+        img.style.display = 'block';
+        if (hint) hint.style.display = 'none';
+    });
+</script>

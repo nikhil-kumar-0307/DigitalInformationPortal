@@ -1,0 +1,48 @@
+﻿@model DigitalInformationPortal.Models.DTOs.SliderImageDto
+
+@using (Html.BeginForm((string)ViewBag.FormAction, "SliderImages", FormMethod.Post, new { @class = "ad-form", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.ExistingImagePath)
+    @Html.ValidationSummary(true, "", new { @class = "ad-alert ad-alert--error" })
+
+    <div class="ad-field">
+        <label>Image</label>
+        <div class="ad-preview" id="adPreview">
+            @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
+            {
+                <img id="adPreviewImg" src="@Url.Content(Model.ExistingImagePath)" alt="Current image" />
+            }
+            else
+            {
+                <img id="adPreviewImg" src="" alt="" style="display:none" />
+                <span id="adPreviewHint">No image selected</span>
+            }
+        </div>
+        <input type="file" name="ImageFile" id="ImageFile" accept=".jpg,.jpeg,.png,.webp,image/*" />
+        @Html.ValidationMessage("ImageFile", "", new { @class = "ad-error" })
+    </div>
+
+    <div class="ad-field">
+        @Html.LabelFor(m => m.Caption)
+        @Html.TextBoxFor(m => m.Caption, new { placeholder = "Caption shown on the slide", maxlength = 200 })
+        @Html.ValidationMessageFor(m => m.Caption, "", new { @class = "ad-error" })
+    </div>
+
+    <div class="ad-field ad-field--short">
+        @Html.LabelFor(m => m.DisplayOrder)
+        @Html.TextBoxFor(m => m.DisplayOrder, new { type = "number", min = 0, max = 999 })
+        @Html.ValidationMessageFor(m => m.DisplayOrder, "", new { @class = "ad-error" })
+    </div>
+
+    <label class="ad-check">
+        @Html.CheckBoxFor(m => m.IsActive)
+        <span>@Html.DisplayNameFor(m => m.IsActive)</span>
+    </label>
+
+    <div class="ad-form__actions">
+        <button type="submit" class="ad-btn ad-btn--primary">Save</button>
+        <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index", "SliderImages")">Cancel</a>
+    </div>
+}

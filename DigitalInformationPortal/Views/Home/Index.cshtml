@@ -1,31 +1,202 @@
-﻿@{
+﻿@model DigitalInformationPortal.Models.DTOs.HomeViewModel
+@{
     ViewBag.Title = "Home Page";
+    Layout = null;
+
+    bool isLoggedIn = Session["EmpCode"] != null;
+    bool isAdmin = (Session["Role"] as string) == "Admin";
+    string userName = Session["Name"] as string ?? "User";
 }
 
-<div class="jumbotron">
-    <h1>ASP.NET</h1>
-    <p class="lead">ASP.NET is a free web framework for building great Web sites and Web applications using HTML, CSS and JavaScript.</p>
-    <p><a href="https://asp.net" class="btn btn-primary btn-lg">Learn more &raquo;</a></p>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - SANGAM</title>
+    <link href="@Url.Content("~/Content/home.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
 
-<div class="row">
-    <div class="col-md-4">
-        <h2>Getting started</h2>
-        <p>
-            ASP.NET MVC gives you a powerful, patterns-based way to build dynamic websites that
-            enables a clean separation of concerns and gives you full control over markup
-            for enjoyable, agile development.
-        </p>
-        <p><a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301865">Learn more &raquo;</a></p>
-    </div>
-    <div class="col-md-4">
-        <h2>Get more libraries</h2>
-        <p>NuGet is a free Visual Studio extension that makes it easy to add, remove, and update libraries and tools in Visual Studio projects.</p>
-        <p><a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301866">Learn more &raquo;</a></p>
-    </div>
-    <div class="col-md-4">
-        <h2>Web Hosting</h2>
-        <p>You can easily find a web hosting company that offers the right mix of features and price for your applications.</p>
-        <p><a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301867">Learn more &raquo;</a></p>
-    </div>
-</div>
+    <!-- ================= HEADER ================= -->
+    <header class="sg-header">
+        <div class="sg-header__left">
+            <div class="sg-logo">
+                <span class="sg-logo__text">एनटीपीसी<br />NTPC</span>
+            </div>
+            <div class="sg-brand">
+                <h2>संगम | <b>SANGAM</b></h2>
+                <small>Powering Unification Of Processes</small>
+                <div class="sg-search sg-search--small">
+                    <input type="text" placeholder="Directory Search" />
+                    <button type="button" aria-label="Search">&#128269;</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sg-header__center">
+            <h1>KAHALGAON SUPER THERMAL POWER STATION</h1>
+            <p>2340 MW (STAGE-1: 4X210, STAGE-2: 3X500)</p>
+        </div>
+
+        <div class="sg-header__right">
+            <div class="sg-top-row">
+                <span class="sg-dots">
+                    <i class="dot dot-blue"></i>
+                    <i class="dot dot-green"></i>
+                    <i class="dot dot-orange"></i>
+                    <i class="dot dot-red"></i>
+                </span>
+
+                <div class="sg-lang">
+                    <span>हिंदी</span><span class="active">EN</span>
+                </div>
+
+                <div class="sg-welcome">
+                    Welcome, <b>@userName</b>
+                    <small id="sgDate"></small>
+                </div>
+
+                @if (isAdmin)
+                {
+                    <a href="@Url.Action("Index", "Admin")" class="sg-login sg-login--alt">ADMIN</a>
+                }
+
+                @if (!isLoggedIn)
+                {
+                    <a href="@Url.Action("Login", "Account")" class="sg-login">LOGIN</a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Logout", "Account")" class="sg-login">LOGOUT</a>
+                }
+            </div>
+
+            <div class="sg-search sg-search--large">
+                <input type="text" placeholder="Global Search Docs, Circulars, Notice..." />
+                <button type="button" aria-label="Search">&#128269;</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN ================= -->
+    <main class="sg-main">
+
+        <!-- IMAGE SLIDER (from database) -->
+        <section class="sg-slider" id="sgSlider">
+            @if (Model.Slides == null || Model.Slides.Count == 0)
+            {
+                <div class="sg-slide active slide-1">
+                    <div class="sg-caption">Welcome to Sangam Portal</div>
+                </div>
+            }
+            else
+            {
+                for (int i = 0; i < Model.Slides.Count; i++)
+                {
+                    var s = Model.Slides[i];
+                    <div class="sg-slide @(i == 0 ? "active" : "")" style="background-image:url('@Url.Content(s.ImagePath)')">
+                        <div class="sg-caption">@s.Caption</div>
+                    </div>
+                }
+            }
+
+            <button class="sg-arrow sg-prev" type="button" id="sgPrev" aria-label="Previous slide">&#10094;</button>
+            <button class="sg-arrow sg-next" type="button" id="sgNext" aria-label="Next slide">&#10095;</button>
+
+            <div class="sg-indicators" id="sgIndicators"></div>
+        </section>
+
+        <!-- LATEST UPDATES (from database) -->
+        <aside class="sg-updates">
+            <div class="sg-updates__head">
+                <span>&#128226;</span> Latest Updates
+                @if (Model.Updates != null && Model.Updates.Count > 0)
+                {
+                    <span class="sg-updates__count">@Model.Updates.Count</span>
+                }
+            </div>
+
+            @if (ViewBag.LoadError == true)
+            {
+                <div class="sg-updates__error">Could not load data from the database. Please try again later.</div>
+            }
+
+            <ul class="sg-updates__list">
+                @if (Model.Updates == null || Model.Updates.Count == 0)
+                {
+                    <li class="sg-updates__empty">No updates available.</li>
+                }
+                else
+                {
+                    foreach (var u in Model.Updates)
+                    {
+                        <li>
+                            <span class="@(u.Badge == "NEW" ? "badge badge-new" : "badge")">@u.Badge</span>
+                            <div>
+                                <a href="@(string.IsNullOrWhiteSpace(u.LinkUrl) ? "#" : u.LinkUrl)">@u.Title</a>
+                                <small>@u.PostedOn.ToString("dd MMM yyyy")</small>
+                            </div>
+                        </li>
+                    }
+                }
+            </ul>
+        </aside>
+    </main>   
+
+
+    <script>
+        // ---- Date in header ----
+        (function () {
+            var d = new Date();
+            var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            document.getElementById('sgDate').textContent =
+                days[d.getDay()] + ', ' + ('0' + d.getDate()).slice(-2) + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+        })();
+
+        // ---- Slider ----
+        (function () {
+            var slides = document.querySelectorAll('#sgSlider .sg-slide');
+            var indBox = document.getElementById('sgIndicators');
+            var current = 0, timer;
+
+            slides.forEach(function (_, i) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+                b.onclick = function () { show(i); reset(); };
+                indBox.appendChild(b);
+            });
+
+            function show(n) {
+                current = (n + slides.length) % slides.length;
+                slides.forEach(function (s, i) {
+                    s.classList.toggle('active', i === current);
+                    indBox.children[i].classList.toggle('active', i === current);
+                });
+            }
+
+            function reset() {
+                clearInterval(timer);
+                if (slides.length > 1) {
+                    timer = setInterval(function () { show(current + 1); }, 5000);
+                }
+            }
+
+            document.getElementById('sgPrev').onclick = function () { show(current - 1); reset(); };
+            document.getElementById('sgNext').onclick = function () { show(current + 1); reset(); };
+
+            // hide arrows and dots when there is only one slide
+            if (slides.length <= 1) {
+                document.getElementById('sgPrev').style.display = 'none';
+                document.getElementById('sgNext').style.display = 'none';
+                indBox.style.display = 'none';
+            }
+
+            show(0);
+            reset();
+        })();
+    </script>
+</body>
+</html>

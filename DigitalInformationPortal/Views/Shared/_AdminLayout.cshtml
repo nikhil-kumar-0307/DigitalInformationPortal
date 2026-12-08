@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - Sangam Admin</title>
+    <link href="@Url.Content("~/Content/admin.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <div class="ad-shell" id="adShell">
+
+        @Html.Partial("_AdminSidebar")
+
+        <div class="ad-content">
+            @Html.Partial("_AdminTopbar")
+
+            <main class="ad-main">
+                @RenderBody()
+            </main>
+        </div>
+
+        <div class="ad-overlay" id="adOverlay"></div>
+    </div>
+
+    <script>
+        (function () {
+            var shell = document.getElementById('adShell');
+
+            // sidebar toggle (collapse on desktop, slide-in on mobile)
+            document.getElementById('btnSidebar').addEventListener('click', function () {
+                if (window.innerWidth <= 992) shell.classList.toggle('sidebar-open');
+                else shell.classList.toggle('collapsed');
+            });
+            document.getElementById('adOverlay').addEventListener('click', function () {
+                shell.classList.remove('sidebar-open');
+            });
+
+            // user dropdown
+            var btn = document.getElementById('adUserBtn');
+            var menu = document.getElementById('adMenu');
+            btn.addEventListener('click', function (e) { e.stopPropagation(); menu.classList.toggle('show'); });
+            document.addEventListener('click', function () { menu.classList.remove('show'); });
+
+            // sidebar groups
+            document.querySelectorAll('.ad-group__toggle').forEach(function (t) {
+                t.addEventListener('click', function () { t.parentElement.classList.toggle('open'); });
+            });
+
+            // date in topbar
+            var d = new Date();
+            document.getElementById('adDate').textContent =
+                d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+
+            // auto-hide success alerts
+            var ok = document.querySelector('.ad-alert--success');
+            if (ok) setTimeout(function () { ok.style.display = 'none'; }, 4000);
+        })();
+    </script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

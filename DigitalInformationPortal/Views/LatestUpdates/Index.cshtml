@@ -1,0 +1,67 @@
+﻿@model List<DigitalInformationPortal.Models.LatestUpdate>
+@{
+    ViewBag.Title = "Latest Updates";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="ad-page-head">
+    <div>
+        <h1>Latest Updates</h1>
+        <p>These items appear in the "Latest Updates" panel on the home page.</p>
+    </div>
+    <a class="ad-btn ad-btn--primary" href="@Url.Action("Create")">+ Add New Update</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="ad-alert ad-alert--success">@TempData["Success"]</div>
+}
+
+<div class="ad-panel">
+    <div class="ad-table-wrap">
+        <table class="ad-table">
+            <thead>
+                <tr><th>#</th><th>Title</th><th>Badge</th><th>Date</th><th>Status</th><th class="t-right">Actions</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="ad-empty">No updates yet. Click "Add New Update" to create one.</td></tr>
+                }
+                @{ int i = 1; }
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>@(i++)</td>
+                        <td>
+                            <b>@u.Title</b>
+                            @if (!string.IsNullOrEmpty(u.LinkUrl))
+                            {
+                                <small class="ad-muted">@u.LinkUrl</small>
+                            }
+                        </td>
+                        <td><span class="ad-tag ad-tag--@u.Badge.ToLower()">@u.Badge</span></td>
+                        <td>@u.PostedOn.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @using (Html.BeginForm("Toggle", "LatestUpdates", new { id = u.Id }, FormMethod.Post, new { @class = "ad-inline" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="ad-pill @(u.IsActive ? "on" : "off")" title="Click to toggle">
+                                    @(u.IsActive ? "Visible" : "Hidden")
+                                </button>
+                            }
+                        </td>
+                        <td class="t-right">
+                            <a class="ad-btn ad-btn--ghost ad-btn--sm" href="@Url.Action("Edit", new { id = u.Id })">Edit</a>
+                            @using (Html.BeginForm("Delete", "LatestUpdates", new { id = u.Id }, FormMethod.Post, new { @class = "ad-inline", onsubmit = "return confirm('Delete this update?');" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="ad-btn ad-btn--danger ad-btn--sm">Delete</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,55 @@
+﻿@model List<DigitalInformationPortal.Models.SliderImage>
+@{
+    ViewBag.Title = "Slider Images";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="ad-page-head">
+    <div>
+        <h1>Slider Images</h1>
+        <p>Images shown in the home page slider. Lower order number shows first.</p>
+    </div>
+    <a class="ad-btn ad-btn--primary" href="@Url.Action("Create")">+ Upload New Image</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="ad-alert ad-alert--success">@TempData["Success"]</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="ad-panel"><div class="ad-empty">No images uploaded yet. Click "Upload New Image".</div></div>
+}
+else
+{
+    <div class="ad-slides">
+        @foreach (var s in Model)
+        {
+            <div class="ad-slide-card @(s.IsActive ? "" : "is-off")">
+                <div class="ad-slide-card__img">
+                    <img src="@Url.Content(s.ImagePath)" alt="@s.Caption" />
+                    <span class="ad-slide-card__order">#@s.DisplayOrder</span>
+                </div>
+                <div class="ad-slide-card__body">
+                    <b>@s.Caption</b>
+                    <small class="ad-muted">Uploaded @s.UploadedOn.ToString("dd MMM yyyy")</small>
+
+                    <div class="ad-slide-card__actions">
+                        @using (Html.BeginForm("Toggle", "SliderImages", new { id = s.Id }, FormMethod.Post, new { @class = "ad-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="ad-pill @(s.IsActive ? "on" : "off")">@(s.IsActive ? "Visible" : "Hidden")</button>
+                        }
+                        <a class="ad-btn ad-btn--ghost ad-btn--sm" href="@Url.Action("Edit", new { id = s.Id })">Edit / Change</a>
+                        @using (Html.BeginForm("Delete", "SliderImages", new { id = s.Id }, FormMethod.Post, new { @class = "ad-inline", onsubmit = "return confirm('Delete this image permanently?');" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="ad-btn ad-btn--danger ad-btn--sm">Delete</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

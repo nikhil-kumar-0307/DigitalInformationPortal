@@ -1,0 +1,376 @@
+﻿* {
+	box-sizing: border-box;
+}
+
+.lg-body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	font-family: "Segoe UI", Roboto, Arial, sans-serif;
+	background: radial-gradient(circle at 15% 20%, #dbe8f8 0, transparent 40%), radial-gradient(circle at 85% 80%, #e3ecf9 0, transparent 40%), #eef3f9;
+}
+
+/* ================= CARD ================= */
+.lg-card {
+	display: flex;
+	width: 920px;
+	max-width: 100%;
+	min-height: 540px;
+	background: #fff;
+	border-radius: 24px;
+	overflow: hidden;
+	box-shadow: 0 30px 70px rgba(15, 30, 55, .20), 0 6px 16px rgba(15, 30, 55, .08);
+}
+
+/* ================= LEFT ================= */
+.lg-left {
+	position: relative;
+	width: 380px;
+	flex-shrink: 0;
+	padding: 56px 40px 30px;
+	color: #fff;
+	background: linear-gradient(160deg, #1f3556 0%, #14233b 55%, #0c1626 100%);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	text-align: center;
+	overflow: hidden;
+}
+
+.lg-circle {
+	position: absolute;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .05);
+}
+
+.lg-circle--1 {
+	width: 260px;
+	height: 260px;
+	top: -90px;
+	right: -90px;
+}
+
+.lg-circle--2 {
+	width: 200px;
+	height: 200px;
+	bottom: -70px;
+	left: -70px;
+	background: rgba(37, 99, 235, .15);
+}
+
+.lg-left__top {
+	position: relative;
+	z-index: 1;
+}
+
+.lg-logo {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	background: #fff;
+	color: #000;
+	border: 4px solid #000;
+	border-radius: 10px;
+	padding: 10px 22px;
+	margin-bottom: 30px;
+	line-height: 1.15;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+}
+
+	.lg-logo span {
+		font-size: 22px;
+		font-weight: 800;
+	}
+
+	.lg-logo b {
+		font-size: 22px;
+		letter-spacing: 1px;
+	}
+
+.lg-left h2 {
+	margin: 0 0 14px;
+	font-size: 30px;
+	font-weight: 700;
+	letter-spacing: .3px;
+}
+
+.lg-left p {
+	margin: 0 auto;
+	max-width: 270px;
+	font-size: 14px;
+	line-height: 1.7;
+	color: #cdd7e4;
+}
+
+.lg-copy {
+	position: relative;
+	z-index: 1;
+	font-size: 13px;
+	color: #8fa0b6;
+}
+
+/* ================= RIGHT ================= */
+.lg-right {
+	flex: 1;
+	padding: 56px 52px 32px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+	.lg-right h1 {
+		margin: 0 0 8px;
+		font-size: 32px;
+		font-weight: 700;
+		color: #0f1a2b;
+	}
+
+.lg-sub {
+	margin: 0 0 30px;
+	font-size: 14px;
+	color: #64748b;
+}
+
+.lg-label {
+	display: block;
+	margin: 18px 0 8px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .8px;
+	color: #475569;
+}
+
+/* ----- inputs ----- */
+.lg-input {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 52px;
+	padding: 0 14px;
+	background: #f8fafc;
+	border: 1.5px solid #e2e8f0;
+	border-radius: 12px;
+	transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+	.lg-input:hover {
+		border-color: #cbd5e1;
+	}
+
+	.lg-input:focus-within {
+		background: #fff;
+		border-color: #2563eb;
+		box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+	}
+
+		.lg-input:focus-within .lg-ico {
+			color: #2563eb;
+		}
+
+.lg-ico {
+	flex-shrink: 0;
+	color: #94a3b8;
+	transition: color .2s;
+}
+
+.lg-input input {
+	flex: 1;
+	height: 100%;
+	min-width: 0;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	font-size: 15px;
+	color: #0f172a;
+	font-family: inherit;
+}
+
+	.lg-input input::placeholder {
+		color: #94a3b8;
+	}
+
+	/* kills the blue / yellow Chrome autofill background */
+	.lg-input input:-webkit-autofill,
+	.lg-input input:-webkit-autofill:hover,
+	.lg-input input:-webkit-autofill:focus {
+		-webkit-box-shadow: 0 0 0 1000px #f8fafc inset !important;
+		-webkit-text-fill-color: #0f172a !important;
+		caret-color: #0f172a;
+		transition: background-color 9999s ease-in-out 0s;
+	}
+
+/* eye button */
+.lg-eye {
+	border: 0;
+	background: transparent;
+	padding: 4px;
+	cursor: pointer;
+	color: #64748b;
+	display: flex;
+	align-items: center;
+}
+
+	.lg-eye:hover {
+		color: #0f172a;
+	}
+
+	.lg-eye .eye-off {
+		display: none;
+	}
+
+	.lg-eye.is-visible .eye-on {
+		display: none;
+	}
+
+	.lg-eye.is-visible .eye-off {
+		display: block;
+	}
+
+/* ----- button ----- */
+.lg-btn {
+	position: relative;
+	width: 100%;
+	height: 52px;
+	margin-top: 30px;
+	border: 0;
+	border-radius: 12px;
+	background: linear-gradient(135deg, #2563eb, #1d4ed8);
+	color: #fff;
+	font-size: 15px;
+	font-weight: 700;
+	letter-spacing: .6px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	box-shadow: 0 8px 20px rgba(37, 99, 235, .35);
+	transition: transform .15s, box-shadow .15s;
+}
+
+	.lg-btn:hover {
+		transform: translateY(-1px);
+		box-shadow: 0 12px 26px rgba(37, 99, 235, .42);
+	}
+
+	.lg-btn:active {
+		transform: translateY(0);
+	}
+
+	.lg-btn:disabled {
+		cursor: wait;
+		opacity: .85;
+	}
+
+.lg-btn__arrow {
+	transition: transform .2s;
+}
+
+.lg-btn:hover .lg-btn__arrow {
+	transform: translateX(4px);
+}
+
+.lg-spinner {
+	display: none;
+	width: 20px;
+	height: 20px;
+	border: 3px solid rgba(255, 255, 255, .4);
+	border-top-color: #fff;
+	border-radius: 50%;
+	animation: lgspin .7s linear infinite;
+}
+
+.lg-btn.is-loading .lg-spinner {
+	display: block;
+}
+
+.lg-btn.is-loading .lg-btn__arrow {
+	display: none;
+}
+
+@keyframes lgspin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* ----- footer ----- */
+.lg-foot {
+	margin-top: 28px;
+	padding-top: 18px;
+	border-top: 1px solid #eef2f7;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	font-size: 13px;
+	color: #64748b;
+}
+
+.lg-back {
+	margin-top: 14px;
+	text-align: center;
+	font-size: 13px;
+	color: #2563eb;
+	text-decoration: none;
+}
+
+	.lg-back:hover {
+		text-decoration: underline;
+	}
+
+/* ----- error ----- */
+.lg-error {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	margin-bottom: 6px;
+	padding: 12px 14px;
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	border-radius: 10px;
+	color: #b42318;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+	.lg-error svg {
+		flex-shrink: 0;
+		margin-top: 1px;
+	}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 820px) {
+	.lg-card {
+		flex-direction: column;
+		min-height: 0;
+	}
+
+	.lg-left {
+		width: 100%;
+		padding: 32px 24px 20px;
+	}
+
+	.lg-left__top {
+		margin-bottom: 14px;
+	}
+
+	.lg-logo {
+		margin-bottom: 16px;
+	}
+
+	.lg-left h2 {
+		font-size: 24px;
+	}
+
+	.lg-right {
+		padding: 32px 24px 24px;
+	}
+
+		.lg-right h1 {
+			font-size: 26px;
+		}
+}

@@ -1,0 +1,108 @@
+﻿@model DigitalInformationPortal.Models.DTOs.LoginDto
+@{
+    ViewBag.Title = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - Sangam Portal</title>
+    <link href="@Url.Content("~/Content/login.css")" rel="stylesheet" type="text/css" />
+</head>
+<body class="lg-body">
+
+    <div class="lg-card">
+
+        <!-- LEFT PANEL -->
+        <div class="lg-left">
+            <span class="lg-circle lg-circle--1"></span>
+            <span class="lg-circle lg-circle--2"></span>
+
+            <div class="lg-left__top">
+                <div class="lg-logo">
+                    <span>एनटीपीसी</span>
+                    <b>NTPC</b>
+                </div>
+                <h2>Sangam Portal</h2>
+                <p>Unified access to corporate resources and administrative tools.</p>
+            </div>
+
+            <div class="lg-copy">&copy; 2026 Corporate Security</div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="lg-right">
+            <h1>Welcome Back</h1>
+            <p class="lg-sub">Please sign in to access your dashboard.</p>
+
+            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { id = "loginForm", autocomplete = "off" }))
+            {
+                @Html.AntiForgeryToken()
+
+                if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="lg-error">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                        <div>
+                            @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <div>@err.ErrorMessage</div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <label class="lg-label" for="EmpCode">USERNAME / EMP-CODE</label>
+                <div class="lg-input">
+                    <svg class="lg-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    @Html.TextBoxFor(m => m.EmpCode, new { placeholder = "Employee ID", autocomplete = "off", autofocus = "autofocus" })
+                </div>
+
+                <label class="lg-label" for="pwd">PASSWORD</label>
+                <div class="lg-input">
+                    <svg class="lg-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                    @Html.PasswordFor(m => m.Password, new { placeholder = "AD-Password", id = "pwd", autocomplete = "new-password" })
+                    <button type="button" class="lg-eye" id="togglePwd" aria-label="Show or hide password">
+                        <svg class="eye-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                        <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+                    </button>
+                </div>
+
+                <button type="submit" class="lg-btn" id="btnLogin">
+                    <span class="lg-btn__text">SIGN IN</span>
+                    <svg class="lg-btn__arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+                    <span class="lg-spinner"></span>
+                </button>
+            }
+
+            <div class="lg-foot">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>
+                Authorized Users Only.
+            </div>
+
+            <a class="lg-back" href="@Url.Action("Index", "Home")">&larr; Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        // show / hide password
+        var pwd = document.getElementById('pwd');
+        var eye = document.getElementById('togglePwd');
+        eye.addEventListener('click', function () {
+            var show = pwd.type === 'password';
+            pwd.type = show ? 'text' : 'password';
+            eye.classList.toggle('is-visible', show);
+        });
+
+        // loading state on submit
+        document.getElementById('loginForm').addEventListener('submit', function () {
+            var b = document.getElementById('btnLogin');
+            b.classList.add('is-loading');
+            b.disabled = true;
+        });
+    </script>
+</body>
+</html>

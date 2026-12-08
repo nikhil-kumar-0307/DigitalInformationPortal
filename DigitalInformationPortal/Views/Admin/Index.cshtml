@@ -1,0 +1,47 @@
+﻿@model List<DigitalInformationPortal.Models.Employee>
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="ad-page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Overview of your portal content and users.</p>
+    </div>
+</div>
+
+<div class="ad-cards">
+    <div class="ad-card"><span>@ViewBag.TotalUsers</span><small>Total Users</small></div>
+    <div class="ad-card"><span>@ViewBag.TotalUpdates</span><small>Latest Updates</small></div>
+    <div class="ad-card"><span>@ViewBag.TotalSlides</span><small>Slider Images</small></div>
+    <div class="ad-card"><span>@ViewBag.ActiveSlides</span><small>Active Slides</small></div>
+</div>
+
+<div class="ad-quick">
+    <a class="ad-btn ad-btn--primary" href="@Url.Action("Create", "LatestUpdates")">+ Add Latest Update</a>
+    <a class="ad-btn ad-btn--primary" href="@Url.Action("Create", "SliderImages")">+ Upload Slider Image</a>
+</div>
+
+<div class="ad-panel">
+    <div class="ad-panel__head"><h3>Users</h3></div>
+    <div class="ad-table-wrap">
+        <table class="ad-table">
+            <thead>
+                <tr><th>#</th><th>Emp Code</th><th>Name</th><th>Department</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td>@e.Id</td>
+                        <td>@e.EmpCode</td>
+                        <td>@e.Name</td>
+                        <td>@e.Department</td>
+                        <td><span class="ad-role @e.Role.ToLower()">@e.Role</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

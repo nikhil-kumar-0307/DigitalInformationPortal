@@ -1,0 +1,21 @@
+﻿@model DigitalInformationPortal.Models.DTOs.SliderImageDto
+@{
+    ViewBag.Title = "Upload Image";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="ad-page-head">
+    <div>
+        <h1>Upload Slider Image</h1>
+        <p>JPG, PNG or WEBP, up to 5 MB. Best size: 1280 x 720 or wider.</p>
+    </div>
+    <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index")">&larr; Back</a>
+</div>
+
+<div class="ad-panel ad-panel--form">
+    @Html.Partial("_SlideForm", Model)
+</div>
+
+@section scripts {
+    @Html.Partial("_SlidePreviewScript")
+}

@@ -1,0 +1,17 @@
+﻿@model DigitalInformationPortal.Models.DTOs.LatestUpdateDto
+@{
+    ViewBag.Title = "Edit Update";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="ad-page-head">
+    <div>
+        <h1>Edit Update</h1>
+        <p>Change the details and save.</p>
+    </div>
+    <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index")">&larr; Back</a>
+</div>
+
+<div class="ad-panel ad-panel--form">
+    @Html.Partial("_UpdateForm", Model)
+</div>
