@@ -1,0 +1,14 @@
+﻿<script>
+    (function () {
+        var sel = document.getElementById('ItemType');
+        var doc = document.getElementById('boxDoc');
+        var link = document.getElementById('boxLink');
+        function sync() {
+            var isLink = sel.value === 'Link';
+            link.style.display = isLink ? 'block' : 'none';
+            doc.style.display = isLink ? 'none' : 'block';
+        }
+        sel.addEventListener('change', sync);
+        sync();
+    })();
+</script>

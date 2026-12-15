@@ -1,10 +1,13 @@
-﻿<!DOCTYPE html>
+﻿@{    
+    string cssVer = System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Content/admin.css")).Ticks.ToString();
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title - Sangam Admin</title>
-    <link href="@Url.Content("~/Content/admin.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/admin.css")?v=@cssVer" rel="stylesheet" type="text/css" />
 </head>
 <body>
     <div class="ad-shell" id="adShell">

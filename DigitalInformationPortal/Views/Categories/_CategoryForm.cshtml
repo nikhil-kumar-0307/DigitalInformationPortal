@@ -1,0 +1,46 @@
+﻿@model DigitalInformationPortal.Models.DTOs.CategoryDto
+@{
+    var icons = new[] { "\U0001F6E1", "\U0001F4C1", "\U0001F4BB", "\U0001F465", "\u2699", "\U0001F4CA", "\U0001F525", "\u26A1", "\U0001F33F", "\U0001F4DE", "\U0001F4C5", "\U0001F4D8" };
+    var colors = new[] { "blue", "green", "orange", "red", "navy" };
+}
+
+@using (Html.BeginForm((string)ViewBag.FormAction, "Categories", FormMethod.Post, new { @class = "ad-form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.ValidationSummary(true, "", new { @class = "ad-alert ad-alert--error" })
+
+    <div class="ad-field">
+        @Html.LabelFor(m => m.Name)
+        @Html.TextBoxFor(m => m.Name, new { placeholder = "e.g. Safety", maxlength = 100 })
+        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "ad-error" })
+    </div>
+
+    <div class="ad-row">
+        <div class="ad-field">
+            <label>Icon</label>
+            @Html.DropDownListFor(m => m.Icon, new SelectList(icons, Model.Icon))
+        </div>
+        <div class="ad-field">
+            <label>Colour</label>
+            @Html.DropDownListFor(m => m.Color, new SelectList(colors, Model.Color))
+            @Html.ValidationMessageFor(m => m.Color, "", new { @class = "ad-error" })
+        </div>
+    </div>
+
+    <div class="ad-field ad-field--short">
+        @Html.LabelFor(m => m.DisplayOrder)
+        @Html.TextBoxFor(m => m.DisplayOrder, new { type = "number", min = 0, max = 999 })
+        @Html.ValidationMessageFor(m => m.DisplayOrder, "", new { @class = "ad-error" })
+    </div>
+
+    <label class="ad-check">
+        @Html.CheckBoxFor(m => m.IsActive)
+        <span>@Html.DisplayNameFor(m => m.IsActive)</span>
+    </label>
+
+    <div class="ad-form__actions">
+        <button type="submit" class="ad-btn ad-btn--primary">Save</button>
+        <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index", "Categories")">Cancel</a>
+    </div>
+}

@@ -1,0 +1,66 @@
+﻿@model List<DigitalInformationPortal.Models.CategoryItem>
+@{
+    var cat = (DigitalInformationPortal.Models.Category)ViewBag.Category;
+    ViewBag.Title = cat.Name + " Items";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="ad-page-head">
+    <div>
+        <h1>@cat.Icon @cat.Name</h1>
+        <p>Documents and links in this section. Visible items appear on the home page.</p>
+    </div>
+    <div class="ad-quick" style="margin:0">
+        <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index", "Categories")">&larr; All Sections</a>
+        <a class="ad-btn ad-btn--primary" href="@Url.Action("Create", new { categoryId = cat.Id })">+ Add Document / Link</a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="ad-alert ad-alert--success">@TempData["Success"]</div>
+}
+
+<div class="ad-panel">
+    <div class="ad-table-wrap">
+        <table class="ad-table">
+            <thead>
+                <tr><th>#</th><th>Title</th><th>Type</th><th>Date</th><th>Status</th><th class="t-right">Actions</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="ad-empty">Nothing here yet. This section is hidden on the home page until you add an item.</td></tr>
+                }
+                @{ int n = 1; }
+                @foreach (var it in Model)
+                {
+                    <tr>
+                        <td>@(n++)</td>
+                        <td>
+                            <b>@it.Title</b>
+                            <small class="ad-muted">@(it.ItemType == "Link" ? it.LinkUrl : it.FileName)</small>
+                        </td>
+                        <td><span class="ad-tag ad-tag--@it.ItemType.ToLower()">@it.ItemType</span></td>
+                        <td>@it.PostedOn.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @using (Html.BeginForm("Toggle", "CategoryItems", new { id = it.Id }, FormMethod.Post, new { @class = "ad-inline" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="ad-pill @(it.IsActive ? "on" : "off")">@(it.IsActive ? "Visible" : "Hidden")</button>
+                            }
+                        </td>
+                        <td class="t-right">
+                            <a class="ad-btn ad-btn--ghost ad-btn--sm" href="@Url.Action("Edit", new { id = it.Id })">Edit</a>
+                            @using (Html.BeginForm("Delete", "CategoryItems", new { id = it.Id }, FormMethod.Post, new { @class = "ad-inline", onsubmit = "return confirm('Delete this item permanently?');" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="ad-btn ad-btn--danger ad-btn--sm">Delete</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

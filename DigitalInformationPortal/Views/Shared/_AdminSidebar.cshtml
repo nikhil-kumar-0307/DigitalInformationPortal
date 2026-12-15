@@ -5,12 +5,15 @@
     bool isDash = ctrl == "admin";
     bool isUpdates = ctrl == "latestupdates";
     bool isSlider = ctrl == "sliderimages";
+    bool isSections = ctrl == "categories" || ctrl == "categoryitems";
 }
 
 <aside class="ad-sidebar" id="adSidebar">
 
     <div class="ad-brand">
-        <div class="ad-brand__logo">NTPC</div>
+        <div class="ad-brand__logo">
+            <img src="@Url.Content("~/Content/images/ntpc-logo.png")" alt="NTPC" />
+        </div>
         <div class="ad-brand__text">
             <b>संगम | SANGAM</b>
             <small>Admin Panel</small>
@@ -50,6 +53,19 @@
             <div class="ad-group__items">
                 <a class="@(isSlider && act == "index" ? "active" : "")" href="@Url.Action("Index", "SliderImages")">All Images</a>
                 <a class="@(isSlider && act == "create" ? "active" : "")" href="@Url.Action("Create", "SliderImages")">Upload New Image</a>
+            </div>
+        </div>
+
+        <!-- Sections group (Safety, IT, HR ...) -->
+        <div class="ad-group @(isSections ? "open" : "")">
+            <button type="button" class="ad-nav__item ad-group__toggle @(isSections ? "active" : "")">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+                <span>Sections &amp; Documents</span>
+                <svg class="ad-chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+            <div class="ad-group__items">
+                <a class="@(ctrl == "categories" && act == "index" ? "active" : "")" href="@Url.Action("Index", "Categories")">All Sections</a>
+                <a class="@(ctrl == "categories" && act == "create" ? "active" : "")" href="@Url.Action("Create", "Categories")">Add New Section</a>
             </div>
         </div>
 

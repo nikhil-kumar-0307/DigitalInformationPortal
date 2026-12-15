@@ -1,0 +1,66 @@
+﻿@model List<DigitalInformationPortal.Models.Category>
+@{
+    ViewBag.Title = "Sections";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var counts = (Dictionary<int, int>)ViewBag.Counts;
+    var active = (Dictionary<int, int>)ViewBag.ActiveCounts;
+}
+
+<div class="ad-page-head">
+    <div>
+        <h1>Sections</h1>
+        <p>Create sections like Safety, IT, HR. A section shows on the home page only when it has visible items.</p>
+    </div>
+    <a class="ad-btn ad-btn--primary" href="@Url.Action("Create")">+ Add New Section</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="ad-alert ad-alert--success">@TempData["Success"]</div>
+}
+
+<div class="ad-panel">
+    <div class="ad-table-wrap">
+        <table class="ad-table">
+            <thead>
+                <tr><th>Order</th><th>Section</th><th>Colour</th><th>Items</th><th>Status</th><th class="t-right">Actions</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="ad-empty">No sections yet. Click "Add New Section".</td></tr>
+                }
+                @foreach (var c in Model)
+                {
+                    int total = counts.ContainsKey(c.Id) ? counts[c.Id] : 0;
+                    int vis = active.ContainsKey(c.Id) ? active[c.Id] : 0;
+                    <tr>
+                        <td>@c.DisplayOrder</td>
+                        <td><b>@c.Icon &nbsp;@c.Name</b></td>
+                        <td><span class="ad-swatch ad-swatch--@c.Color"></span> @c.Color</td>
+                        <td>
+                            @total total
+                            <small class="ad-muted">@vis visible on home</small>
+                        </td>
+                        <td>
+                            @using (Html.BeginForm("Toggle", "Categories", new { id = c.Id }, FormMethod.Post, new { @class = "ad-inline" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="ad-pill @(c.IsActive ? "on" : "off")">@(c.IsActive ? "Visible" : "Hidden")</button>
+                            }
+                        </td>
+                        <td class="t-right">
+                            <a class="ad-btn ad-btn--primary ad-btn--sm" href="@Url.Action("Index", "CategoryItems", new { categoryId = c.Id })">Manage Items</a>
+                            <a class="ad-btn ad-btn--ghost ad-btn--sm" href="@Url.Action("Edit", new { id = c.Id })">Edit</a>
+                            @using (Html.BeginForm("Delete", "Categories", new { id = c.Id }, FormMethod.Post, new { @class = "ad-inline", onsubmit = "return confirm('Delete this section and ALL its documents and links?');" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="ad-btn ad-btn--danger ad-btn--sm">Delete</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

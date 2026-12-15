@@ -1,37 +1,184 @@
-﻿@model List<DigitalInformationPortal.Models.Employee>
+﻿@model DigitalInformationPortal.Models.DTOs.DashboardViewModel
 @{
     ViewBag.Title = "Dashboard";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int hour = DateTime.Now.Hour;
+    string greet = hour < 12 ? "Good morning" : (hour < 17 ? "Good afternoon" : "Good evening");
 }
 
-<div class="ad-page-head">
+<!-- ===== Welcome ===== -->
+<div class="ad-hello">
     <div>
-        <h1>Dashboard</h1>
-        <p>Overview of your portal content and users.</p>
+        <h1>@greet, @Model.AdminName</h1>
+        <p>Here is what is happening on your portal today.</p>
+    </div>
+    <div class="ad-hello__actions">
+        <a class="ad-btn ad-btn--primary" href="@Url.Action("Create", "LatestUpdates")">+ Latest Update</a>
+        <a class="ad-btn ad-btn--primary" href="@Url.Action("Create", "SliderImages")">+ Slider Image</a>
+        <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index", "Categories")">Manage Sections</a>
     </div>
 </div>
 
-<div class="ad-cards">
-    <div class="ad-card"><span>@ViewBag.TotalUsers</span><small>Total Users</small></div>
-    <div class="ad-card"><span>@ViewBag.TotalUpdates</span><small>Latest Updates</small></div>
-    <div class="ad-card"><span>@ViewBag.TotalSlides</span><small>Slider Images</small></div>
-    <div class="ad-card"><span>@ViewBag.ActiveSlides</span><small>Active Slides</small></div>
+<!-- ===== Stat cards ===== -->
+<div class="ad-stats">
+    <div class="ad-stat">
+        <span class="ad-stat__icon ad-stat__icon--blue">&#128101;</span>
+        <div>
+            <b>@Model.TotalUsers</b>
+            <small>Users</small>
+            <em>@Model.AdminCount admin &middot; @Model.EmployeeCount employee</em>
+        </div>
+    </div>
+    <div class="ad-stat">
+        <span class="ad-stat__icon ad-stat__icon--gold">&#128226;</span>
+        <div>
+            <b>@Model.TotalUpdates</b>
+            <small>Latest Updates</small>
+            <em>@Model.ActiveUpdates visible on home</em>
+        </div>
+    </div>
+    <div class="ad-stat">
+        <span class="ad-stat__icon ad-stat__icon--green">&#128247;</span>
+        <div>
+            <b>@Model.TotalSlides</b>
+            <small>Slider Images</small>
+            <em>@Model.ActiveSlides active</em>
+        </div>
+    </div>
+    <div class="ad-stat">
+        <span class="ad-stat__icon ad-stat__icon--purple">&#128193;</span>
+        <div>
+            <b>@Model.TotalSections</b>
+            <small>Sections</small>
+            <em>@Model.ActiveSections visible</em>
+        </div>
+    </div>
+    <div class="ad-stat">
+        <span class="ad-stat__icon ad-stat__icon--orange">&#128196;</span>
+        <div>
+            <b>@Model.TotalItems</b>
+            <small>Documents &amp; Links</small>
+            <em>@Model.DocumentCount docs &middot; @Model.LinkCount links</em>
+        </div>
+    </div>
+    <div class="ad-stat">
+        <span class="ad-stat__icon ad-stat__icon--teal">&#128065;</span>
+        <div>
+            <b>@Model.ActiveItems</b>
+            <small>Items Live on Home</small>
+            <em>@(Model.TotalItems - Model.ActiveItems) hidden</em>
+        </div>
+    </div>
 </div>
 
-<div class="ad-quick">
-    <a class="ad-btn ad-btn--primary" href="@Url.Action("Create", "LatestUpdates")">+ Add Latest Update</a>
-    <a class="ad-btn ad-btn--primary" href="@Url.Action("Create", "SliderImages")">+ Upload Slider Image</a>
+<!-- ===== Row: top sections + recent updates ===== -->
+<div class="ad-grid2">
+
+    <div class="ad-panel ad-panel--fill">
+        <div class="ad-panel__head ad-panel__head--row">
+            <h3>Top Sections</h3>
+            <a href="@Url.Action("Index", "Categories")">View all @Model.TotalSections</a>
+        </div>
+        <div class="ad-panel__body">
+            @if (Model.Sections.Count == 0)
+            {
+                <div class="ad-empty">No items added to any section yet.</div>
+            }
+            @foreach (var s in Model.Sections)
+            {
+                int pct = s.Total == 0 ? 0 : (int)Math.Round(100.0 * s.Visible / s.Total);
+                <a class="ad-sec" href="@Url.Action("Index", "CategoryItems", new { categoryId = s.Id })">
+                    <div class="ad-sec__top">
+                        <span class="ad-sec__name">@s.Icon &nbsp;@s.Name</span>
+                        <span class="ad-sec__meta">
+                            @s.Visible / @s.Total visible
+                            @if (!s.IsActive)
+                            {<span class="ad-pill off">Hidden</span>}
+                        </span>
+                    </div>
+                    <div class="ad-bar"><span class="ad-bar__fill ad-bar__fill--@s.Color" style="width:@(pct)%"></span></div>
+                </a>
+            }
+        </div>
+        @if (Model.EmptySectionCount > 0)
+        {
+            <div class="ad-panel__foot">
+                <b>@Model.EmptySectionCount</b> @(Model.EmptySectionCount == 1 ? "section has" : "sections have") no visible items and
+                @(Model.EmptySectionCount == 1 ? "is" : "are") hidden on the home page.
+                <a href="@Url.Action("Index", "Categories")">Review</a>
+            </div>
+        }
+    </div>
+
+    <div class="ad-panel ad-panel--fill">
+        <div class="ad-panel__head ad-panel__head--row">
+            <h3>Recent Updates</h3>
+            <a href="@Url.Action("Index", "LatestUpdates")">View all</a>
+        </div>
+        <ul class="ad-feed">
+            @if (Model.RecentUpdates.Count == 0)
+            {
+                <li class="ad-empty">No updates yet.</li>
+            }
+            @foreach (var u in Model.RecentUpdates)
+            {
+                <li>
+                    <span class="ad-tag ad-tag--@u.Badge.ToLower()">@u.Badge</span>
+                    <div>
+                        <b>@u.Title</b>
+                        <small>@u.PostedOn.ToString("dd MMM yyyy") &middot; @(u.IsActive ? "Visible" : "Hidden")</small>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
 </div>
 
-<div class="ad-panel">
-    <div class="ad-panel__head"><h3>Users</h3></div>
+<!-- ===== Recent documents ===== -->
+<div class="ad-panel ad-gap">
+    <div class="ad-panel__head ad-panel__head--row">
+        <h3>Recently Added Documents &amp; Links</h3>
+        <a href="@Url.Action("Index", "Categories")">Manage</a>
+    </div>
+    <div class="ad-table-wrap">
+        <table class="ad-table">
+            <thead>
+                <tr><th>Title</th><th>Section</th><th>Type</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.RecentItems.Count == 0)
+                {
+                    <tr><td colspan="5" class="ad-empty">Nothing added yet.</td></tr>
+                }
+                @foreach (var it in Model.RecentItems)
+                {
+                    <tr>
+                        <td><b>@it.Title</b></td>
+                        <td>@it.Category.Icon @it.Category.Name</td>
+                        <td><span class="ad-tag ad-tag--@it.ItemType.ToLower()">@it.ItemType</span></td>
+                        <td>@it.PostedOn.ToString("dd MMM yyyy")</td>
+                        <td><span class="ad-pill @(it.IsActive ? "on" : "off")">@(it.IsActive ? "Visible" : "Hidden")</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== Users ===== -->
+<div class="ad-panel ad-gap">
+    <div class="ad-panel__head ad-panel__head--row">
+        <h3>Users</h3>
+        <span class="ad-muted-inline">Showing @Model.Users.Count of @Model.TotalUsers</span>
+    </div>
     <div class="ad-table-wrap">
         <table class="ad-table">
             <thead>
                 <tr><th>#</th><th>Emp Code</th><th>Name</th><th>Department</th><th>Role</th></tr>
             </thead>
             <tbody>
-                @foreach (var e in Model)
+                @foreach (var e in Model.Users)
                 {
                     <tr>
                         <td>@e.Id</td>

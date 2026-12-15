@@ -1,0 +1,20 @@
+﻿@model DigitalInformationPortal.Models.DTOs.CategoryItemDto
+@{
+    var cat = (DigitalInformationPortal.Models.Category)ViewBag.Category;
+    ViewBag.Title = "Edit Item";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="ad-page-head">
+    <div>
+        <h1>Edit Item in @cat.Name</h1>
+        <p>Choose a new file only if you want to replace the current document.</p>
+    </div>
+    <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index", new { categoryId = cat.Id })">&larr; Back</a>
+</div>
+
+<div class="ad-panel ad-panel--form">
+    @Html.Partial("_ItemForm", Model)
+</div>
+
+@section scripts { @Html.Partial("_ItemTypeScript") }

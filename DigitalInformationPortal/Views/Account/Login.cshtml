@@ -22,9 +22,8 @@
             <span class="lg-circle lg-circle--2"></span>
 
             <div class="lg-left__top">
-                <div class="lg-logo">
-                    <span>एनटीपीसी</span>
-                    <b>NTPC</b>
+                <div class="sg-logo">
+                    <img src="@Url.Content("~/Content/images/ntpc-logo.png")" alt="NTPC" />
                 </div>
                 <h2>Sangam Portal</h2>
                 <p>Unified access to corporate resources and administrative tools.</p>
@@ -38,7 +37,7 @@
             <h1>Welcome Back</h1>
             <p class="lg-sub">Please sign in to access your dashboard.</p>
 
-            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { id = "loginForm", autocomplete = "off" }))
+            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { id = "loginForm"}))
             {
                 @Html.AntiForgeryToken()
 
@@ -58,7 +57,7 @@
                 <label class="lg-label" for="EmpCode">USERNAME / EMP-CODE</label>
                 <div class="lg-input">
                     <svg class="lg-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                    @Html.TextBoxFor(m => m.EmpCode, new { placeholder = "Employee ID", autocomplete = "off", autofocus = "autofocus" })
+                    @Html.TextBoxFor(m => m.EmpCode, new { placeholder = "Employee ID", autocomplete = "username", autofocus = "autofocus" })
                 </div>
 
                 <label class="lg-label" for="pwd">PASSWORD</label>

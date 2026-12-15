@@ -1,0 +1,17 @@
+﻿@model DigitalInformationPortal.Models.DTOs.CategoryDto
+@{
+    ViewBag.Title = "Edit Section";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="ad-page-head">
+    <div>
+        <h1>Edit Section</h1>
+        <p>Change the name, icon, colour or order.</p>
+    </div>
+    <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index")">&larr; Back</a>
+</div>
+
+<div class="ad-panel ad-panel--form">
+    @Html.Partial("_CategoryForm", Model)
+</div>

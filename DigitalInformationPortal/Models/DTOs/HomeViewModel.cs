@@ -6,5 +6,6 @@ namespace DigitalInformationPortal.Models.DTOs
     {
         public List<SliderImage> Slides { get; set; }
         public List<LatestUpdate> Updates { get; set; }
+        public List<HomeSectionDto> Sections { get; set; }
     }
 }

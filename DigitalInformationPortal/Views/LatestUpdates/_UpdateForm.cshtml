@@ -1,43 +1,90 @@
 ﻿@model DigitalInformationPortal.Models.DTOs.LatestUpdateDto
 
-@using (Html.BeginForm((string)ViewBag.FormAction, "LatestUpdates", FormMethod.Post, new { @class = "ad-form" }))
-{
-    @Html.AntiForgeryToken()
-    @Html.HiddenFor(m => m.Id)
-    @Html.ValidationSummary(true, "", new { @class = "ad-alert ad-alert--error" })
+<div class="ad-panel ad-formfull">
+    @using (Html.BeginForm((string)ViewBag.FormAction, "LatestUpdates", FormMethod.Post, new { @class = "ad-form", id = "updForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Id)
+        @Html.ValidationSummary(true, "", new { @class = "ad-alert ad-alert--error" })
 
-    <div class="ad-field">
-        @Html.LabelFor(m => m.Title)
-        @Html.TextBoxFor(m => m.Title, new { placeholder = "e.g. Holiday list for 2027 uploaded", maxlength = 250 })
-        @Html.ValidationMessageFor(m => m.Title, "", new { @class = "ad-error" })
-    </div>
+        <div class="ad-section-title">Update details</div>
 
-    <div class="ad-field">
-        @Html.LabelFor(m => m.LinkUrl)
-        @Html.TextBoxFor(m => m.LinkUrl, new { placeholder = "https://... or /Home/About (leave empty for no link)" })
-        @Html.ValidationMessageFor(m => m.LinkUrl, "", new { @class = "ad-error" })
-    </div>
+        <div class="ad-grid-2">
+            <div class="ad-field ad-span-2">
+                <div class="ad-label-row">
+                    @Html.LabelFor(m => m.Title)
+                    <span class="ad-counter" id="titleCount">0 / 250</span>
+                </div>
+                @Html.TextBoxFor(m => m.Title, new { placeholder = "e.g. Holiday list for 2027 uploaded", maxlength = 250, id = "fTitle", autocomplete = "off" })
+                @Html.ValidationMessageFor(m => m.Title, "", new { @class = "ad-error" })
+            </div>
 
-    <div class="ad-row">
-        <div class="ad-field">
-            @Html.LabelFor(m => m.Badge)
-            @Html.DropDownListFor(m => m.Badge, new SelectList(new[] { "NEW", "INFO", "NOTICE" }, Model.Badge))
-            @Html.ValidationMessageFor(m => m.Badge, "", new { @class = "ad-error" })
+            <div class="ad-field ad-span-2">
+                @Html.LabelFor(m => m.LinkUrl)
+                @Html.TextBoxFor(m => m.LinkUrl, new { placeholder = "https://...  or  /Home/About", autocomplete = "off" })
+                <small class="ad-hint">Optional. Leave empty if the update has no link.</small>
+                @Html.ValidationMessageFor(m => m.LinkUrl, "", new { @class = "ad-error" })
+            </div>
         </div>
-        <div class="ad-field">
-            @Html.LabelFor(m => m.PostedOn)
-            @Html.TextBoxFor(m => m.PostedOn, "{0:yyyy-MM-dd}", new { type = "date" })
-            @Html.ValidationMessageFor(m => m.PostedOn, "", new { @class = "ad-error" })
+
+        <div class="ad-section-title">Appearance &amp; visibility</div>
+
+        <div class="ad-grid-3">
+            <div class="ad-field">
+                @Html.LabelFor(m => m.Badge)
+                <div class="ad-chips">
+                    <label class="chip chip--new">
+                        @Html.RadioButtonFor(m => m.Badge, "NEW", new { id = "bNew" })
+                        <span>NEW</span>
+                    </label>
+                    <label class="chip chip--info">
+                        @Html.RadioButtonFor(m => m.Badge, "INFO", new { id = "bInfo" })
+                        <span>INFO</span>
+                    </label>
+                    <label class="chip chip--notice">
+                        @Html.RadioButtonFor(m => m.Badge, "NOTICE", new { id = "bNotice" })
+                        <span>NOTICE</span>
+                    </label>
+                </div>
+                @Html.ValidationMessageFor(m => m.Badge, "", new { @class = "ad-error" })
+            </div>
+
+            <div class="ad-field">
+                @Html.LabelFor(m => m.PostedOn)
+                @Html.TextBoxFor(m => m.PostedOn, "{0:yyyy-MM-dd}", new { type = "date", id = "fDate" })
+                @Html.ValidationMessageFor(m => m.PostedOn, "", new { @class = "ad-error" })
+            </div>
+
+            <div class="ad-field">
+                <label>Visibility</label>
+                <label class="ad-switch">
+                    @Html.CheckBoxFor(m => m.IsActive, new { id = "fActive" })
+                    <span class="ad-switch__track"><i></i></span>
+                    <span class="ad-switch__text" id="activeText">Show on home page</span>
+                </label>
+            </div>
         </div>
-    </div>
 
-    <label class="ad-check">
-        @Html.CheckBoxFor(m => m.IsActive)
-        <span>@Html.DisplayNameFor(m => m.IsActive)</span>
-    </label>
+        <div class="ad-form__actions">
+            <button type="submit" class="ad-btn ad-btn--primary">Save Update</button>
+            <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index", "LatestUpdates")">Cancel</a>
+        </div>
+    }
+</div>
 
-    <div class="ad-form__actions">
-        <button type="submit" class="ad-btn ad-btn--primary">Save</button>
-        <a class="ad-btn ad-btn--ghost" href="@Url.Action("Index", "LatestUpdates")">Cancel</a>
-    </div>
-}
+<script>
+    (function () {
+        var title = document.getElementById('fTitle');
+        var active = document.getElementById('fActive');
+        var count = document.getElementById('titleCount');
+        var activeText = document.getElementById('activeText');
+
+        function refresh() {
+            count.textContent = title.value.length + ' / 250';
+            activeText.textContent = active.checked ? 'Show on home page' : 'Hidden from home page';
+        }
+        title.addEventListener('input', refresh);
+        active.addEventListener('change', refresh);
+        refresh();
+    })();
+</script>

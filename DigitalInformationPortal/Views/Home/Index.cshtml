@@ -6,6 +6,7 @@
     bool isLoggedIn = Session["EmpCode"] != null;
     bool isAdmin = (Session["Role"] as string) == "Admin";
     string userName = Session["Name"] as string ?? "User";
+    int hubTotal = Model.Sections == null ? 0 : Model.Sections.Sum(s => s.ItemCount);
 }
 
 <!DOCTYPE html>
@@ -14,7 +15,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title - SANGAM</title>
-    <link href="@Url.Content("~/Content/home.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/home.css")?v=@(System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Content/home.css")).Ticks)" rel="stylesheet" type="text/css" />
 </head>
 <body>
 
@@ -22,15 +23,11 @@
     <header class="sg-header">
         <div class="sg-header__left">
             <div class="sg-logo">
-                <span class="sg-logo__text">एनटीपीसी<br />NTPC</span>
+                <img src="@Url.Content("~/Content/images/ntpc-logo.png")" alt="NTPC" />
             </div>
             <div class="sg-brand">
                 <h2>संगम | <b>SANGAM</b></h2>
-                <small>Powering Unification Of Processes</small>
-                <div class="sg-search sg-search--small">
-                    <input type="text" placeholder="Directory Search" />
-                    <button type="button" aria-label="Search">&#128269;</button>
-                </div>
+                <small>Powering Unification Of Processes</small>                
             </div>
         </div>
 
@@ -46,11 +43,7 @@
                     <i class="dot dot-green"></i>
                     <i class="dot dot-orange"></i>
                     <i class="dot dot-red"></i>
-                </span>
-
-                <div class="sg-lang">
-                    <span>हिंदी</span><span class="active">EN</span>
-                </div>
+                </span>              
 
                 <div class="sg-welcome">
                     Welcome, <b>@userName</b>
@@ -70,19 +63,14 @@
                 {
                     <a href="@Url.Action("Logout", "Account")" class="sg-login">LOGOUT</a>
                 }
-            </div>
-
-            <div class="sg-search sg-search--large">
-                <input type="text" placeholder="Global Search Docs, Circulars, Notice..." />
-                <button type="button" aria-label="Search">&#128269;</button>
-            </div>
+            </div>          
         </div>
     </header>
 
     <!-- ================= MAIN ================= -->
     <main class="sg-main">
 
-        <!-- IMAGE SLIDER (from database) -->
+        <!-- IMAGE SLIDER -->
         <section class="sg-slider" id="sgSlider">
             @if (Model.Slides == null || Model.Slides.Count == 0)
             {
@@ -103,11 +91,10 @@
 
             <button class="sg-arrow sg-prev" type="button" id="sgPrev" aria-label="Previous slide">&#10094;</button>
             <button class="sg-arrow sg-next" type="button" id="sgNext" aria-label="Next slide">&#10095;</button>
-
             <div class="sg-indicators" id="sgIndicators"></div>
         </section>
 
-        <!-- LATEST UPDATES (from database) -->
+        <!-- LATEST UPDATES -->
         <aside class="sg-updates">
             <div class="sg-updates__head">
                 <span>&#128226;</span> Latest Updates
@@ -142,8 +129,83 @@
                 }
             </ul>
         </aside>
-    </main>   
+    </main>
 
+    <!-- ================= INFORMATION HUB (tree / mind-map style) ================= -->
+    @if (Model.Sections != null && Model.Sections.Count > 0)
+    {
+        <section class="sg-section" id="hub"
+                 data-url-section="@Url.Action("SectionItems", "Home")"
+                 data-url-search="@Url.Action("HubSearch", "Home")">
+
+            <div class="sg-section__head">
+                <h3>Information Hub</h3>
+                <div class="sg-hubsearch">
+                    <span>&#128269;</span>
+                    <input type="text" id="hubGlobal" placeholder="Search all documents &amp; links..." autocomplete="off" />
+                </div>
+            </div>
+
+            <div class="sg-map">
+
+                <!-- level 0: root -->
+                <div class="sg-map__root">
+                    <div class="sg-rootnode">
+                        <b>Information<br />Hub</b>
+                        <small>@Model.Sections.Count sections<br />@hubTotal items</small>
+                    </div>
+                </div>
+
+                <!-- level 1: sections -->
+                <div class="sg-map__sections">
+                    @if (Model.Sections.Count > 6)
+                    {
+                        <input type="text" id="hubFilter" class="sg-map__filter" placeholder="Filter sections..." autocomplete="off" />
+                    }
+                    <div class="sg-map__tree" id="hubTree">
+                        @foreach (var sec in Model.Sections)
+                        {
+                            <button type="button" class="sg-node sg-node--@sec.Color"
+                                    data-id="@sec.Id" data-name="@sec.Name" data-count="@sec.ItemCount">
+                                <span class="sg-node__icon">@sec.Icon</span>
+                                <span class="sg-node__name">@sec.Name</span>
+                                <em>@sec.ItemCount</em>
+                            </button>
+                        }
+                        <div class="sg-map__none" id="hubNone" style="display:none">No section matches.</div>
+                    </div>
+                </div>
+
+                <!-- level 2: items -->
+                <div class="sg-map__items" id="hubItems">
+                    <div class="sg-items__head">
+                        <div>
+                            <b id="hubTitle">Select a section</b>
+                            <small id="hubCount"></small>
+                        </div>
+                        <div class="sg-items__tools" id="hubTools">
+                            <input type="text" id="hubQ" placeholder="Search in this section..." autocomplete="off" />
+                            <select id="hubType">
+                                <option value="">All</option>
+                                <option value="Document">Documents</option>
+                                <option value="Link">Links</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <ul class="sg-items__list" id="hubList"></ul>
+
+                    <div class="sg-items__pager" id="hubPager"></div>
+                </div>
+            </div>
+        </section>
+    }
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="sg-footer">
+        <span>&copy; @DateTime.Now.Year <b>NTPC Kahalgaon</b> &middot; Sangam Portal</span>
+        <span>Powering Unification Of Processes</span>
+    </footer>
 
     <script>
         // ---- Date in header ----
@@ -176,18 +238,14 @@
                     indBox.children[i].classList.toggle('active', i === current);
                 });
             }
-
             function reset() {
                 clearInterval(timer);
-                if (slides.length > 1) {
-                    timer = setInterval(function () { show(current + 1); }, 5000);
-                }
+                if (slides.length > 1) timer = setInterval(function () { show(current + 1); }, 5000);
             }
 
             document.getElementById('sgPrev').onclick = function () { show(current - 1); reset(); };
             document.getElementById('sgNext').onclick = function () { show(current + 1); reset(); };
 
-            // hide arrows and dots when there is only one slide
             if (slides.length <= 1) {
                 document.getElementById('sgPrev').style.display = 'none';
                 document.getElementById('sgNext').style.display = 'none';
@@ -196,6 +254,196 @@
 
             show(0);
             reset();
+        })();
+
+        // ---- Information Hub ----
+        (function () {
+            var hub = document.getElementById('hub');
+            if (!hub) return;
+
+            var urlSection = hub.getAttribute('data-url-section');
+            var urlSearch = hub.getAttribute('data-url-search');
+
+            var nodes = Array.prototype.slice.call(hub.querySelectorAll('.sg-node'));
+            var list = document.getElementById('hubList');
+            var pager = document.getElementById('hubPager');
+            var title = document.getElementById('hubTitle');
+            var countEl = document.getElementById('hubCount');
+            var qBox = document.getElementById('hubQ');
+            var typeSel = document.getElementById('hubType');
+            var tools = document.getElementById('hubTools');
+            var globalBox = document.getElementById('hubGlobal');
+            var filterBox = document.getElementById('hubFilter');
+            var noneMsg = document.getElementById('hubNone');
+
+            var state = { mode: 'section', id: null, name: '', q: '', type: '', page: 1 };
+            var ticket = 0;
+
+            function debounce(fn, ms) {
+                var t;
+                return function () { clearTimeout(t); t = setTimeout(fn, ms); };
+            }
+
+            function load() {
+                var my = ++ticket;
+                var url;
+                if (state.mode === 'search') {
+                    url = urlSearch + '?q=' + encodeURIComponent(state.q) + '&page=' + state.page;
+                } else {
+                    url = urlSection + '?id=' + state.id + '&q=' + encodeURIComponent(state.q) +
+                        '&type=' + encodeURIComponent(state.type) + '&page=' + state.page;
+                }
+                list.classList.add('is-loading');
+
+                fetch(url, { credentials: 'same-origin' })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (my !== ticket) return;     // an older request finished late
+                        render(data);
+                    })
+                    .catch(function () {
+                        if (my !== ticket) return;
+                        list.innerHTML = '';
+                        var li = document.createElement('li');
+                        li.className = 'sg-items__empty';
+                        li.textContent = 'Could not load items. Please try again.';
+                        list.appendChild(li);
+                    })
+                    .then(function () { if (my === ticket) list.classList.remove('is-loading'); });
+            }
+
+            function render(data) {
+                list.innerHTML = '';
+                countEl.textContent = data.total + (data.total === 1 ? ' item' : ' items');
+
+                if (data.items.length === 0) {
+                    var e = document.createElement('li');
+                    e.className = 'sg-items__empty';
+                    e.textContent = 'Nothing found.';
+                    list.appendChild(e);
+                }
+
+                data.items.forEach(function (it) {
+                    var li = document.createElement('li');
+
+                    var a = document.createElement('a');
+                    a.href = it.href;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+
+                    var ico = document.createElement('span');
+                    ico.className = 'sg-items__type';
+                    ico.textContent = it.type === 'Link' ? '\uD83D\uDD17' : '\uD83D\uDCC4';
+
+                    var t = document.createElement('span');
+                    t.className = 'sg-items__title';
+                    t.textContent = it.title;
+
+                    a.appendChild(ico);
+                    a.appendChild(t);
+                    li.appendChild(a);
+
+                    if (it.section) {
+                        var s = document.createElement('span');
+                        s.className = 'sg-items__sec';
+                        s.textContent = it.section;
+                        li.appendChild(s);
+                    }
+
+                    var d = document.createElement('small');
+                    d.textContent = it.date;
+                    li.appendChild(d);
+
+                    list.appendChild(li);
+                });
+
+                renderPager(data);
+            }
+
+            function renderPager(data) {
+                pager.innerHTML = '';
+                if (data.pages <= 1) return;
+
+                var prev = document.createElement('button');
+                prev.type = 'button';
+                prev.textContent = '\u2039 Prev';
+                prev.disabled = data.page <= 1;
+                prev.onclick = function () { state.page = data.page - 1; load(); };
+
+                var info = document.createElement('span');
+                info.textContent = 'Page ' + data.page + ' of ' + data.pages;
+
+                var next = document.createElement('button');
+                next.type = 'button';
+                next.textContent = 'Next \u203A';
+                next.disabled = data.page >= data.pages;
+                next.onclick = function () { state.page = data.page + 1; load(); };
+
+                pager.appendChild(prev);
+                pager.appendChild(info);
+                pager.appendChild(next);
+            }
+
+            function selectSection(node) {
+                nodes.forEach(function (n) { n.classList.toggle('active', n === node); });
+                hub.classList.remove('is-searching');
+                tools.style.display = '';
+                globalBox.value = '';
+
+                state.mode = 'section';
+                state.id = node.getAttribute('data-id');
+                state.name = node.getAttribute('data-name');
+                state.q = ''; state.type = ''; state.page = 1;
+                qBox.value = ''; typeSel.value = '';
+
+                title.textContent = state.name;
+                load();
+            }
+
+            nodes.forEach(function (n) {
+                n.addEventListener('click', function () { selectSection(n); });
+            });
+
+            // search inside the selected section
+            qBox.addEventListener('input', debounce(function () {
+                state.q = qBox.value; state.page = 1; load();
+            }, 300));
+            typeSel.addEventListener('change', function () {
+                state.type = typeSel.value; state.page = 1; load();
+            });
+
+            // search across every section
+            globalBox.addEventListener('input', debounce(function () {
+                var v = globalBox.value.trim();
+                if (v.length < 2) {
+                    var cur = hub.querySelector('.sg-node.active') || nodes[0];
+                    if (cur && state.mode === 'search') selectSection(cur);
+                    return;
+                }
+                nodes.forEach(function (n) { n.classList.remove('active'); });
+                hub.classList.add('is-searching');
+                tools.style.display = 'none';
+                state.mode = 'search'; state.q = v; state.page = 1;
+                title.textContent = 'Search results for "' + v + '"';
+                load();
+            }, 350));
+
+            // filter the section list
+            if (filterBox) {
+                filterBox.addEventListener('input', function () {
+                    var v = filterBox.value.trim().toLowerCase();
+                    var shown = 0;
+                    nodes.forEach(function (n) {
+                        var ok = n.getAttribute('data-name').toLowerCase().indexOf(v) !== -1;
+                        n.style.display = ok ? '' : 'none';
+                        if (ok) shown++;
+                    });
+                    noneMsg.style.display = shown === 0 ? 'block' : 'none';
+                });
+            }
+
+            // open the first section by default
+            if (nodes.length) selectSection(nodes[0]);
         })();
     </script>
 </body>
